@@ -1,0 +1,147 @@
+<div class="home-layout">
+  <!-- Left panel: chat interface -->
+  <div class="chat-panel">
+    <div class="chat-header">
+      <div class="ai-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+          <path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        AI-Powered Investment Search
+      </div>
+    </div>
+
+    <div class="chat-messages">
+      @for (msg of messages(); track $index) {
+        <div class="message" [class.user]="msg.role === 'user'" [class.assistant]="msg.role === 'assistant'">
+          @if (msg.role === 'assistant') {
+            <div class="msg-avatar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                <path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          }
+          <div class="msg-body">
+            <div class="msg-content" [innerHTML]="formatMessage(msg.content)"></div>
+            @if (msg.suggestions?.length) {
+              <div class="suggestions">
+                @for (s of msg.suggestions; track s) {
+                  <button class="suggestion-chip" (click)="sendQuery(s)">{{ s }}</button>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      @if (isLoading()) {
+        <div class="message assistant">
+          <div class="msg-avatar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+              <path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="msg-body">
+            <div class="typing-indicator">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+      }
+      <div #chatEnd></div>
+    </div>
+
+    <div class="chat-input-area">
+      <div class="input-wrapper">
+        <textarea
+          [(ngModel)]="query"
+          (keydown)="onKeydown($event)"
+          placeholder="Ask anything about investments... e.g., 'Show me AI stocks with strong growth'"
+          rows="1"
+          class="chat-input"
+        ></textarea>
+        <button class="send-btn" (click)="sendQuery()" [disabled]="!query.trim()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+            <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+      <p class="input-hint">Press Enter to search · Shift+Enter for new line</p>
+    </div>
+  </div>
+
+  <!-- Right panel: discover -->
+  <div class="discover-panel">
+    <div class="discover-section">
+      <h3 class="section-label">Trending Themes</h3>
+      <div class="themes-grid">
+        @for (theme of trendingThemes; track theme.label) {
+          <button class="theme-card" (click)="sendQuery(theme.label)" [style.--theme-color]="theme.color">
+            <span class="theme-icon">{{ theme.icon }}</span>
+            <span class="theme-label">{{ theme.label }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="discover-section">
+      <h3 class="section-label">Top Movers Today</h3>
+      <div class="movers-list">
+        @for (stock of topMovers; track stock.symbol) {
+          <div class="mover-item">
+            <div class="mover-left">
+              <div class="mover-symbol">{{ stock.symbol }}</div>
+              <div class="mover-name">{{ stock.name }}</div>
+            </div>
+            <div class="mover-chart">
+              <svg [attr.viewBox]="'0 0 60 24'" [attr.width]="60" [attr.height]="24" preserveAspectRatio="none">
+                <path [attr.d]="getSparklinePath(stock.sparkline)"
+                      fill="none"
+                      [attr.stroke]="stock.changePct >= 0 ? '#22c55e' : '#ef4444'"
+                      stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div class="mover-right">
+              <div class="mover-price">${{ stock.price | number:'1.2-2' }}</div>
+              <div class="mover-change" [class.positive]="stock.changePct >= 0" [class.negative]="stock.changePct < 0">
+                {{ stock.changePct >= 0 ? '+' : '' }}{{ stock.changePct | number:'1.2-2' }}%
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="discover-section">
+      <h3 class="section-label">Quick Actions</h3>
+      <div class="quick-actions">
+        <a routerLink="/dashboard" class="action-card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+            <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <div class="action-title">Portfolio</div>
+            <div class="action-sub">View your holdings</div>
+          </div>
+        </a>
+        <a routerLink="/screener" class="action-card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+            <path d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <div class="action-title">Screener</div>
+            <div class="action-sub">Filter investments</div>
+          </div>
+        </a>
+        <a routerLink="/market" class="action-card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+            <path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <div class="action-title">Markets</div>
+            <div class="action-sub">Live market data</div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

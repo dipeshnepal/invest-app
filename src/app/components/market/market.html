@@ -1,0 +1,121 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Market Overview</h1>
+      <p class="page-sub">Live data · May 15, 2026 · Market Open</p>
+    </div>
+    <div class="market-status">
+      <span class="status-dot"></span>
+      Markets Open
+    </div>
+  </div>
+
+  <!-- Index Cards -->
+  <div class="indices-grid">
+    @for (idx of indices; track idx.name) {
+      <div class="index-card card">
+        <div class="index-name">{{ idx.name }}</div>
+        <div class="index-value">{{ idx.value | number:'1.2-2' }}</div>
+        <div class="index-change-row">
+          <span [class.positive]="idx.changePct >= 0" [class.negative]="idx.changePct < 0" class="index-change">
+            {{ idx.changePct >= 0 ? '+' : '' }}{{ idx.change | number:'1.2-2' }}
+            ({{ idx.changePct >= 0 ? '+' : '' }}{{ idx.changePct | number:'1.2-2' }}%)
+          </span>
+        </div>
+        <svg [attr.viewBox]="'0 0 80 28'" width="80" height="28" preserveAspectRatio="none" class="index-spark">
+          <path [attr.d]="getSparklinePath(idx.sparkline)" fill="none"
+                [attr.stroke]="idx.changePct >= 0 ? '#22c55e' : '#ef4444'" stroke-width="2"/>
+        </svg>
+      </div>
+    }
+  </div>
+
+  <div class="two-col">
+    <!-- Heatmap -->
+    <div class="card">
+      <h3 class="section-title">Sector Heatmap</h3>
+      <div class="heatmap-grid">
+        @for (sector of sectorData; track sector.name) {
+          <div class="heatmap-cell" [ngStyle]="getHeatStyle(sector.change)"
+               [style.grid-column]="'span ' + (sector.size > 15 ? 2 : 1)">
+            <div class="heat-name">{{ sector.name }}</div>
+            <div class="heat-change">{{ sector.change >= 0 ? '+' : '' }}{{ sector.change | number:'1.2-2' }}%</div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Top gainers / losers -->
+    <div class="card">
+      <h3 class="section-title">Top Movers</h3>
+      <div class="movers-tabs">
+        <span class="mover-tab positive active">Gainers</span>
+        <span class="mover-tab">Losers</span>
+      </div>
+      <div class="mover-list">
+        @for (stock of stocks | slice:0:6; track stock.symbol) {
+          @if (stock.changePct > 0) {
+            <div class="mover-row">
+              <div class="mover-info">
+                <div class="mover-sym">{{ stock.symbol }}</div>
+                <div class="mover-name-sm">{{ stock.name }}</div>
+              </div>
+              <div class="mover-vals">
+                <div class="mover-p">${{ stock.price | number:'1.2-2' }}</div>
+                <div class="positive">+{{ stock.changePct | number:'1.2-2' }}%</div>
+              </div>
+            </div>
+          }
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Full market table -->
+  <div class="card">
+    <h3 class="section-title">All Assets</h3>
+    <table class="market-table">
+      <thead>
+        <tr>
+          <th>Symbol</th>
+          <th>Name</th>
+          <th class="num">Price</th>
+          <th class="num">Change</th>
+          <th class="num">% Change</th>
+          <th class="num">Volume</th>
+          <th class="num">Mkt Cap</th>
+          <th class="num">52W High</th>
+          <th class="num">52W Low</th>
+          <th class="num">Chart</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (stock of stocks; track stock.symbol) {
+          <tr>
+            <td><strong>{{ stock.symbol }}</strong></td>
+            <td class="name-col">{{ stock.name }}</td>
+            <td class="num">${{ stock.price | number:'1.2-2' }}</td>
+            <td class="num" [class.positive]="stock.change >= 0" [class.negative]="stock.change < 0">
+              {{ stock.change >= 0 ? '+' : '' }}{{ stock.change | number:'1.2-2' }}
+            </td>
+            <td class="num">
+              <span class="badge" [class.badge-green]="stock.changePct >= 0" [class.badge-red]="stock.changePct < 0">
+                {{ stock.changePct >= 0 ? '+' : '' }}{{ stock.changePct | number:'1.2-2' }}%
+              </span>
+            </td>
+            <td class="num">{{ stock.volume }}</td>
+            <td class="num">{{ stock.marketCap }}</td>
+            <td class="num">${{ stock.high52w | number:'1.2-2' }}</td>
+            <td class="num">${{ stock.low52w | number:'1.2-2' }}</td>
+            <td class="num">
+              <svg [attr.viewBox]="'0 0 80 24'" width="80" height="24" preserveAspectRatio="none">
+                <path [attr.d]="getSparklinePath(stock.sparkline)" fill="none"
+                      [attr.stroke]="stock.changePct >= 0 ? '#22c55e' : '#ef4444'" stroke-width="1.5"/>
+              </svg>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

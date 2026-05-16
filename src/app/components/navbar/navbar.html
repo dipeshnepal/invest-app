@@ -1,0 +1,36 @@
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a routerLink="/" class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="logo-text">InvestAI</span>
+    </a>
+
+    <div class="nav-links">
+      @for (link of navLinks; track link.route) {
+        <a [routerLink]="link.route"
+           routerLinkActive="active"
+           [routerLinkActiveOptions]="{exact: link.route === '/'}"
+           class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16">
+            <path [attr.d]="link.icon" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          {{ link.label }}
+        </a>
+      }
+    </div>
+
+    <div class="navbar-right">
+      <button class="btn-upgrade">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+          <path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Pro
+      </button>
+      <div class="avatar">D</div>
+    </div>
+  </div>
+</nav>

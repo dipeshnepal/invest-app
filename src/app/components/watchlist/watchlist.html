@@ -1,0 +1,120 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Watchlist</h1>
+      <p class="page-sub">{{ watchedStocks().length }} assets tracked</p>
+    </div>
+    <a routerLink="/screener" class="btn btn-primary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+        <path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Add Assets
+    </a>
+  </div>
+
+  @if (watchedStocks().length === 0) {
+    <div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48">
+        <path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h3>Your watchlist is empty</h3>
+      <p>Go to the <a routerLink="/screener">Screener</a> to find and add assets to track.</p>
+    </div>
+  }
+
+  <div class="watch-grid">
+    @for (stock of watchedStocks(); track stock.symbol) {
+      <div class="watch-card card">
+        <div class="wc-top">
+          <div>
+            <div class="wc-symbol">{{ stock.symbol }}</div>
+            <div class="wc-name">{{ stock.name }}</div>
+          </div>
+          <div class="wc-actions">
+            <span class="type-tag" [class.etf]="stock.type === 'etf'" [class.crypto]="stock.type === 'crypto'">
+              {{ stock.type.toUpperCase() }}
+            </span>
+            <button class="remove-btn" (click)="removeFromWatchlist(stock.symbol)" title="Remove">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                <path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="wc-price-row">
+          <span class="wc-price">${{ stock.price | number:'1.2-2' }}</span>
+          <div class="wc-change-col">
+            <span [class.positive]="stock.changePct >= 0" [class.negative]="stock.changePct < 0" class="wc-pct">
+              {{ stock.changePct >= 0 ? '+' : '' }}{{ stock.changePct | number:'1.2-2' }}%
+            </span>
+            <span [class.positive]="stock.change >= 0" [class.negative]="stock.change < 0" class="wc-abs">
+              {{ stock.change >= 0 ? '+' : '' }}{{ stock.change | number:'1.2-2' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="wc-chart">
+          <svg [attr.viewBox]="'0 0 100 32'" width="100%" height="32" preserveAspectRatio="none">
+            <defs>
+              <linearGradient [attr.id]="'wg' + stock.symbol" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" [attr.stop-color]="stock.changePct >= 0 ? '#22c55e' : '#ef4444'" stop-opacity="0.3"/>
+                <stop offset="100%" [attr.stop-color]="stock.changePct >= 0 ? '#22c55e' : '#ef4444'" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path [attr.d]="getAreaPath(stock)" [attr.fill]="'url(#wg' + stock.symbol + ')'"/>
+            <path [attr.d]="getSparklinePath(stock)" fill="none"
+                  [attr.stroke]="stock.changePct >= 0 ? '#22c55e' : '#ef4444'" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <div class="wc-stats">
+          <div class="wc-stat">
+            <span class="wc-stat-l">52W High</span>
+            <span class="wc-stat-v">${{ stock.high52w | number:'1.2-2' }}</span>
+          </div>
+          <div class="wc-stat">
+            <span class="wc-stat-l">52W Low</span>
+            <span class="wc-stat-v">${{ stock.low52w | number:'1.2-2' }}</span>
+          </div>
+          <div class="wc-stat">
+            <span class="wc-stat-l">Volume</span>
+            <span class="wc-stat-v">{{ stock.volume }}</span>
+          </div>
+          <div class="wc-stat">
+            <span class="wc-stat-l">Mkt Cap</span>
+            <span class="wc-stat-v">{{ stock.marketCap }}</span>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (alerts.length) {
+    <div class="card alerts-card">
+      <h3 class="section-title">Price Alerts</h3>
+      <div class="alerts-list">
+        @for (alert of alerts; track $index) {
+          <div class="alert-row" [class.inactive]="!alert.active">
+            <div class="alert-sym">{{ alert.symbol }}</div>
+            <div class="alert-desc">
+              @if (alert.type === 'price_above') { Above ${{ alert.value | number:'1.0-0' }} }
+              @if (alert.type === 'price_below') { Below ${{ alert.value | number:'1.0-0' }} }
+              @if (alert.type === 'pct_change') { ±{{ alert.value }}% day change }
+            </div>
+            <div class="alert-status" [class.active-status]="alert.active">
+              {{ alert.active ? 'Active' : 'Triggered' }}
+            </div>
+            <button class="btn btn-ghost" style="font-size:11px;padding:4px 10px">Edit</button>
+          </div>
+        }
+      </div>
+      <button class="btn btn-ghost" style="margin-top:12px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+          <path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Add Alert
+      </button>
+    </div>
+  }
+</div>
